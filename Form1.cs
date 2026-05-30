@@ -2,87 +2,143 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace GestionTareasPendientes
+namespace CalculadoraBien
 {
-    public class Form1 : Form
+    public partial class Form1 : Form
     {
-        // Declaramos controles
-        private TextBox txtTarea;
-        private Button btnAgregar;
-        private ListBox lstTareas;
-        private Button btnEliminar;
+        TextBox pantalla;
+        double numero1 = 0;
+        string operacion = "";
+        bool nuevaOperacion = false;
 
         public Form1()
         {
-            // Configuración ventana
-            Text = "Gestión de Tareas";
-            Size = new Size(450, 500);
-            StartPosition = FormStartPosition.CenterScreen;
-
-            // Caja de texto
-            txtTarea = new TextBox();
-            txtTarea.Location = new Point(20, 20);
-            txtTarea.Size = new Size(380, 25);
-            Controls.Add(txtTarea);
-
-            // Botón Agregar
-            btnAgregar = new Button();
-            btnAgregar.Text = "Agregar Tarea";
-            btnAgregar.Location = new Point(20, 60);
-            btnAgregar.Size = new Size(120, 35);
-            btnAgregar.Click += BtnAgregar_Click;
-            Controls.Add(btnAgregar);
-
-            // Lista
-            lstTareas = new ListBox();
-            lstTareas.Location = new Point(20, 110);
-            lstTareas.Size = new Size(380, 300);
-            Controls.Add(lstTareas);
-
-            // Botón Eliminar
-            btnEliminar = new Button();
-            btnEliminar.Text = "Eliminar Tarea";
-            btnEliminar.Location = new Point(20, 420);
-            btnEliminar.Size = new Size(120, 35);
-            btnEliminar.Click += BtnEliminar_Click;
-            Controls.Add(btnEliminar);
+            CrearCalculadora();
         }
 
-        // Función Agregar
-        private void BtnAgregar_Click(object sender, EventArgs e)
+        private void CrearCalculadora()
         {
-            if (!string.IsNullOrWhiteSpace(txtTarea.Text))
+            this.Text = "Calculadora";
+            this.Size = new Size(350, 450);
+            this.StartPosition = FormStartPosition.CenterScreen;
+
+            // Panel pantalla
+            Panel panelPantalla = new Panel();
+            panelPantalla.Size = new Size(300, 70);
+            panelPantalla.Location = new Point(15, 10);
+            this.Controls.Add(panelPantalla);
+
+            pantalla = new TextBox();
+            pantalla.Size = new Size(290, 50);
+            pantalla.Location = new Point(5, 10);
+            pantalla.Font = new Font("Arial", 20);
+            pantalla.Text = "0";
+            pantalla.ReadOnly = true;
+            pantalla.TextAlign = HorizontalAlignment.Right;
+            panelPantalla.Controls.Add(pantalla);
+
+            // Panel botones
+            Panel panelBotones = new Panel();
+            panelBotones.Size = new Size(300, 300);
+            panelBotones.Location = new Point(15, 90);
+            this.Controls.Add(panelBotones);
+
+            string[] botones =
             {
-                lstTareas.Items.Add(txtTarea.Text);
-                txtTarea.Clear();
-                txtTarea.Focus();
+                "7","8","9","/",
+                "4","5","6","*",
+                "1","2","3","-",
+                "C","0","=","+"
+            };
+
+            int x = 0;
+            int y = 0;
+
+            foreach (string texto in botones)
+            {
+                Button btn = new Button();
+                btn.Text = texto;
+                btn.Size = new Size(65, 50);
+                btn.Location = new Point(x, y);
+                btn.Font = new Font("Arial", 14);
+
+                btn.Click += Boton_Click;
+
+                panelBotones.Controls.Add(btn);
+
+                x += 70;
+
+                if (x > 210)
+                {
+                    x = 0;
+                    y += 55;
+                }
+            }
+        }
+
+        private void Boton_Click(object sender, EventArgs e)
+        {
+            Button boton = (Button)sender;
+            string valor = boton.Text;
+
+            if (char.IsDigit(valor[0]))
+            {
+                if (pantalla.Text == "0" || nuevaOperacion)
+                {
+                    pantalla.Text = valor;
+                    nuevaOperacion = false;
+                }
+                else
+                {
+                    pantalla.Text += valor;
+                }
+            }
+            else if (valor == "C")
+            {
+                pantalla.Text = "0";
+                numero1 = 0;
+                operacion = "";
+            }
+            else if (valor == "=")
+            {
+                double numero2 = Convert.ToDouble(pantalla.Text);
+                double resultado = 0;
+
+                switch (operacion)
+                {
+                    case "+":
+                        resultado = numero1 + numero2;
+                        break;
+
+                    case "-":
+                        resultado = numero1 - numero2;
+                        break;
+
+                    case "*":
+                        resultado = numero1 * numero2;
+                        break;
+
+                    case "/":
+                        if (numero2 != 0)
+                        {
+                            resultado = numero1 / numero2;
+                        }
+                        else
+                        {
+                            MessageBox.Show("No se puede dividir por cero");
+                            return;
+                        }
+                        break;
+                }
+
+                pantalla.Text = resultado.ToString();
             }
             else
             {
-                MessageBox.Show("Escribe una tarea primero", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                numero1 = Convert.ToDouble(pantalla.Text);
+                operacion = valor;
+                nuevaOperacion = true;
             }
-        }
-
-        // Función Eliminar
-        private void BtnEliminar_Click(object sender, EventArgs e)
-        {
-            if (lstTareas.SelectedIndex != -1)
-            {
-                lstTareas.Items.RemoveAt(lstTareas.SelectedIndex);
-            }
-            else
-            {
-                MessageBox.Show("Selecciona una tarea de la lista", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
-        // PUNTO DE ENTRADA (IMPORTANTE, LO QUE TE FALTABA)
-        [STAThread]
-        static void Main()
-        {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
         }
     }
 }
