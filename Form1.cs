@@ -1,143 +1,77 @@
-using System;
-using System.Drawing;
+﻿using System;
+using System.Data.SqlClient;
 using System.Windows.Forms;
 
-namespace CalculadoraBien
+namespace Sistemapubs
 {
     public partial class Form1 : Form
     {
-        TextBox pantalla;
-        double numero1 = 0;
-        string operacion = "";
-        bool nuevaOperacion = false;
+        SqlConnection cn = new SqlConnection(
+        @"Data Source=(localdb)\MSSQLLocalDB;
+        Initial Catalog=Sistemapubs;
+        Integrated Security=True");
+
+        int intentos = 3;
 
         public Form1()
         {
-            CrearCalculadora();
+            InitializeComponent();
         }
 
-        private void CrearCalculadora()
+        private void Form1_Load(object sender, EventArgs e)
         {
-            this.Text = "Calculadora";
-            this.Size = new Size(350, 450);
-            this.StartPosition = FormStartPosition.CenterScreen;
 
-            // Panel pantalla
-            Panel panelPantalla = new Panel();
-            panelPantalla.Size = new Size(300, 70);
-            panelPantalla.Location = new Point(15, 10);
-            this.Controls.Add(panelPantalla);
-
-            pantalla = new TextBox();
-            pantalla.Size = new Size(290, 50);
-            pantalla.Location = new Point(5, 10);
-            pantalla.Font = new Font("Arial", 20);
-            pantalla.Text = "0";
-            pantalla.ReadOnly = true;
-            pantalla.TextAlign = HorizontalAlignment.Right;
-            panelPantalla.Controls.Add(pantalla);
-
-            // Panel botones
-            Panel panelBotones = new Panel();
-            panelBotones.Size = new Size(300, 300);
-            panelBotones.Location = new Point(15, 90);
-            this.Controls.Add(panelBotones);
-
-            string[] botones =
-            {
-                "7","8","9","/",
-                "4","5","6","*",
-                "1","2","3","-",
-                "C","0","=","+"
-            };
-
-            int x = 0;
-            int y = 0;
-
-            foreach (string texto in botones)
-            {
-                Button btn = new Button();
-                btn.Text = texto;
-                btn.Size = new Size(65, 50);
-                btn.Location = new Point(x, y);
-                btn.Font = new Font("Arial", 14);
-
-                btn.Click += Boton_Click;
-
-                panelBotones.Controls.Add(btn);
-
-                x += 70;
-
-                if (x > 210)
-                {
-                    x = 0;
-                    y += 55;
-                }
-            }
         }
 
-        private void Boton_Click(object sender, EventArgs e)
+        private void button1_Click(object sender, EventArgs e)
         {
-            Button boton = (Button)sender;
-            string valor = boton.Text;
+            string usuario = textBox1.Text;
+            string clave = textBox2.Text;
 
-            if (char.IsDigit(valor[0]))
+            if (usuario == "admin" && clave == "123")
             {
-                if (pantalla.Text == "0" || nuevaOperacion)
-                {
-                    pantalla.Text = valor;
-                    nuevaOperacion = false;
-                }
-                else
-                {
-                    pantalla.Text += valor;
-                }
-            }
-            else if (valor == "C")
-            {
-                pantalla.Text = "0";
-                numero1 = 0;
-                operacion = "";
-            }
-            else if (valor == "=")
-            {
-                double numero2 = Convert.ToDouble(pantalla.Text);
-                double resultado = 0;
-
-                switch (operacion)
-                {
-                    case "+":
-                        resultado = numero1 + numero2;
-                        break;
-
-                    case "-":
-                        resultado = numero1 - numero2;
-                        break;
-
-                    case "*":
-                        resultado = numero1 * numero2;
-                        break;
-
-                    case "/":
-                        if (numero2 != 0)
-                        {
-                            resultado = numero1 / numero2;
-                        }
-                        else
-                        {
-                            MessageBox.Show("No se puede dividir por cero");
-                            return;
-                        }
-                        break;
-                }
-
-                pantalla.Text = resultado.ToString();
+                MessageBox.Show("Bienvenido al sistema");
             }
             else
             {
-                numero1 = Convert.ToDouble(pantalla.Text);
-                operacion = valor;
-                nuevaOperacion = true;
+                intentos--;
+
+                MessageBox.Show("Usuario o contraseña incorrectos\nIntentos restantes: " + intentos);
+
+                if (intentos <= 0)
+                {
+                    MessageBox.Show("Se acabaron los intentos permitidos");
+                    Application.Exit();
+                }
+
+                textBox1.Clear();
+                textBox2.Clear();
+                textBox1.Focus();
+            }
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            if (txtUsuario.Text == "admin" &&
+    txtClave.Text == "123")
+            {
+                MessageBox.Show("Bienvenido");
+            }
+            else
+            {
+                intentos++;
+
+                MessageBox.Show(
+                    "Usuario o contraseña incorrectos\nIntento "
+                    + intentos + " de 3");
+
+                if (intentos >= 3)
+                {
+                    MessageBox.Show(
+                        "Ha superado los 3 intentos permitidos");
+
+                    Application.Exit();
+                }
             }
         }
     }
